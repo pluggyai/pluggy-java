@@ -13,7 +13,11 @@ public enum InvestmentTransactionType {
   @SerializedName("TAX")
   TAX("TAX"),
   @SerializedName("TRANSFER")
-  TRANSFER("TRANSFER");
+  TRANSFER("TRANSFER"),
+  @SerializedName("INTEREST")
+  INTEREST("INTEREST"),
+  @SerializedName("AMORTIZATION")
+  AMORTIZATION("AMORTIZATION");
   
   @Getter
   private String value;

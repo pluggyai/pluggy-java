@@ -14,10 +14,14 @@ import lombok.NoArgsConstructor;
 public class InvestmentTransaction {
   String id;
   InvestmentTransactionType type;
+  TransactionType movementType;
   String description;
   Double quantity;
   Double value;
   Double amount;
+  Double agreedRate;
+  Double indexerPercentage;
+  Double priceFactor;
   String brokerageNumber;
   String netAmount;
   Expenses expenses;
