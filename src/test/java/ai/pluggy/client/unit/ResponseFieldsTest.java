@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import ai.pluggy.client.PluggyClient;
+import ai.pluggy.client.request.InvestmentTransactionsSearchRequest;
 import ai.pluggy.client.response.Account;
 import ai.pluggy.client.response.Bill;
 import ai.pluggy.client.response.BillPayment;
@@ -17,9 +18,13 @@ import ai.pluggy.client.response.IdentityProcurator;
 import ai.pluggy.client.response.IdentityQualifications;
 import ai.pluggy.client.response.IdentityResponse;
 import ai.pluggy.client.response.Investment;
+import ai.pluggy.client.response.InvestmentTransaction;
+import ai.pluggy.client.response.InvestmentTransactionType;
 import ai.pluggy.client.response.ItemResponse;
 import ai.pluggy.client.response.Transaction;
+import ai.pluggy.client.response.TransactionType;
 import java.io.IOException;
+import java.util.List;
 import okhttp3.MediaType;
 import okhttp3.Protocol;
 import okhttp3.ResponseBody;
@@ -247,5 +252,33 @@ public class ResponseFieldsTest {
     assertEquals(1500.75, payment.getAmount());
     assertEquals("BRL", payment.getCurrencyCode());
     assertNull(bill.getPayments().get(1).getPaymentMode());
+  }
+
+  @Test
+  void investmentTransaction_parsesMovementTypeRatesAndIofExpenses() throws IOException {
+    responseJson = "{\"page\":1,\"total\":2,\"totalPages\":1,\"results\":["
+      + "{\"id\":\"tx-1\",\"type\":\"BUY\",\"movementType\":\"CREDIT\",\"amount\":1000,"
+      + "\"agreedRate\":12.5,\"indexerPercentage\":110,\"priceFactor\":1,"
+      + "\"date\":\"2026-09-01T00:00:00.000Z\",\"expenses\":{\"iof\":1.5,\"iofProvision\":0.25}},"
+      + "{\"id\":\"tx-2\",\"type\":\"INTEREST\",\"movementType\":null,\"agreedRate\":null,"
+      + "\"date\":\"2026-10-01T00:00:00.000Z\"}]}";
+
+    List<InvestmentTransaction> transactions = client.service()
+      .getInvestmentTransactions("inv-1", new InvestmentTransactionsSearchRequest())
+      .execute().body().getResults();
+
+    assertEquals(2, transactions.size());
+    InvestmentTransaction buy = transactions.get(0);
+    assertEquals(InvestmentTransactionType.BUY, buy.getType());
+    assertEquals(TransactionType.CREDIT, buy.getMovementType());
+    assertEquals(12.5, buy.getAgreedRate());
+    assertEquals(110.0, buy.getIndexerPercentage());
+    assertEquals(1.0, buy.getPriceFactor());
+    assertEquals(1.5, buy.getExpenses().getIof());
+    assertEquals(0.25, buy.getExpenses().getIofProvision());
+    InvestmentTransaction interest = transactions.get(1);
+    assertEquals(InvestmentTransactionType.INTEREST, interest.getType());
+    assertNull(interest.getMovementType());
+    assertNull(interest.getAgreedRate());
   }
 }

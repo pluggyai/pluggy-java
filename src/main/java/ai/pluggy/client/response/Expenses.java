@@ -23,4 +23,6 @@ public class Expenses {
   Double stockExchangeFee;
   Double custodyFee;
   Double operatingFee;
+  Double iof;
+  Double iofProvision;
 }
