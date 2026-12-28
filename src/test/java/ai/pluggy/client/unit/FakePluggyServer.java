@@ -78,6 +78,7 @@ final class FakePluggyServer implements AutoCloseable {
     Received request = new Received(
       exchange.getRequestMethod(),
       exchange.getRequestURI().getPath(),
+      exchange.getRequestURI().getRawQuery(),
       exchange.getRequestHeaders(),
       readBody(exchange.getRequestBody()));
     received.add(request);
@@ -114,12 +115,14 @@ final class FakePluggyServer implements AutoCloseable {
 
     final String method;
     final String path;
+    final String query;
     final String body;
     private final Headers headers;
 
-    private Received(String method, String path, Headers headers, String body) {
+    private Received(String method, String path, String query, Headers headers, String body) {
       this.method = method;
       this.path = path;
+      this.query = query;
       this.headers = headers;
       this.body = body;
     }

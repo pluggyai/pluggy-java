@@ -62,4 +62,9 @@ public class ItemStatusDetail {
    * all.
    */
   private ItemProductState loans;
+  /**
+   * Collection details for 'EXCHANGE_OPERATIONS' product, or null if it was not
+   * requested at all.
+   */
+  private ItemProductState exchangeOperations;
 }

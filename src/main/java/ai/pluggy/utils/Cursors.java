@@ -5,7 +5,8 @@ import java.net.URLDecoder;
 
 /**
  * Helpers for the cursor-paginated endpoints ({@code GET /v2/transactions},
- * {@code GET /v2/items}), whose responses carry a {@code next} query string.
+ * {@code GET /v2/items},
+ * {@code GET /exchange-operations}), whose responses carry a {@code next} query string.
  */
 public final class Cursors {
 
