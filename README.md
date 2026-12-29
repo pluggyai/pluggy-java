@@ -130,6 +130,28 @@ while (true) {
 }
 ```
 
+### Exchange operations
+
+`getExchangeOperations(itemId)` (`GET /exchange-operations`) returns an item's foreign exchange operations, cursor-paginated, and `getExchangeOperation(id)` returns one of them:
+
+```java
+List<ExchangeOperation> operations = new ArrayList<>();
+ExchangeOperationsCursorSearchRequest request = new ExchangeOperationsCursorSearchRequest();
+while (true) {
+  ExchangeOperationsCursorResponse page = pluggyClient.service()
+    .getExchangeOperations(itemId, request)
+    .execute()
+    .body();
+  operations.addAll(page.getResults());
+  if (!page.hasNext()) {
+    break;
+  }
+  request = new ExchangeOperationsCursorSearchRequest().after(page.getNextCursor());
+}
+```
+
+Fields such as `type` are Strings, so that values added later are passed through; compare them with the matching enum, e.g. `ExchangeOperationType.BUY.getValue().equals(operation.getType())`.
+
 ### Listing items (opt-in)
 
 > **Opt-in, paid plans only.** Listing items is disabled by default and is only available to paid-plan teams that have explicitly requested it from Pluggy support. Teams without it enabled get `403` with `codeDescription` `LIST_ITEMS_FEATURE_NOT_ENABLED`. For most integrations, store each `itemId` when it is created (Pluggy Connect `onSuccess` or the `item/created` webhook) and use `getItem(id)` instead.

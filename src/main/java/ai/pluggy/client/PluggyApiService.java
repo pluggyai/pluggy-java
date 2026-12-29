@@ -7,6 +7,7 @@ import ai.pluggy.client.request.CreateItemRequest;
 import ai.pluggy.client.request.CreatePixBiometricPaymentRequest;
 import ai.pluggy.client.request.CreateSmartTransferPaymentRequest;
 import ai.pluggy.client.request.CreateSmartTransferPreauthorizationRequest;
+import ai.pluggy.client.request.ExchangeOperationsCursorSearchRequest;
 import ai.pluggy.client.request.InvestmentTransactionsSearchRequest;
 import ai.pluggy.client.request.ItemResourcesSearchRequest;
 import ai.pluggy.client.request.ItemsCursorSearchRequest;
@@ -199,6 +200,29 @@ public interface PluggyApiService {
   @GET("/investments/{id}/transactions")
   Call<InvestmentTransactionsResponse> getInvestmentTransactions(@Path("id") String investmentId,
       @QueryMap InvestmentTransactionsSearchRequest investmentTransactionsSearchRequest);
+
+  /**
+   * First page of an item's foreign exchange operations, the most recently collected first,
+   * cursor-paginated. Fetch the following pages by passing
+   * {@link ExchangeOperationsCursorResponse#getNextCursor()} as
+   * {@link ExchangeOperationsCursorSearchRequest#after(String)} until it returns null.
+   *
+   * <p>The page is empty when the item does not exist or its data cannot be read. Operations of
+   * items shared through MeuPluggy are not available.
+   */
+  @GET("/exchange-operations")
+  Call<ExchangeOperationsCursorResponse> getExchangeOperations(@Query("itemId") String itemId);
+
+  @GET("/exchange-operations")
+  Call<ExchangeOperationsCursorResponse> getExchangeOperations(@Query("itemId") String itemId,
+      @QueryMap ExchangeOperationsCursorSearchRequest exchangeOperationsCursorSearchRequest);
+
+  /**
+   * Retrieve a foreign exchange operation; 404 {@code EXCHANGE_OPERATION_NOT_FOUND} when there is
+   * none.
+   */
+  @GET("/exchange-operations/{id}")
+  Call<ExchangeOperation> getExchangeOperation(@Path("id") String exchangeOperationId);
 
   @GET("/categories")
   Call<CategoriesResponse> getCategories();
