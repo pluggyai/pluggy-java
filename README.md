@@ -54,6 +54,22 @@ if(connectorsResponse.isSuccessful()) {
 }
 ```
 
+### Client certificate (mTLS)
+
+To use mTLS, enable it for your application in the Dashboard, send your CSR there and download the certificate Pluggy issues. Then pass the certificate and its private key, both in PEM format:
+
+```java
+String certificate = new String(Files.readAllBytes(Paths.get("/etc/pluggy/pluggy.crt")), StandardCharsets.UTF_8);
+String privateKey = new String(Files.readAllBytes(Paths.get("/etc/pluggy/pluggy.key")), StandardCharsets.UTF_8);
+
+PluggyClient pluggyClient = PluggyClient.builder()
+  .clientIdAndSecret("your_client_id", "your_client_secret")
+  .clientCertificate(certificate, privateKey)
+  .build();
+```
+
+With `clientCertificate` set, the default base URL is `https://matls-api.pluggy.ai`. If you set `baseUrl`, point it to that host: `https://api.pluggy.ai` never asks for the certificate, so the SDK would not present it. If the application blocks requests without a certificate, those requests are rejected with `403` and `codeDescription` `CLIENT_CERTIFICATE_REQUIRED`. See the [client certificates guide](https://docs.pluggy.ai/docs/security/client-certificates).
+
 ### IP allowlist errors
 
 When your application has an IP allowlist ("Allowed IPs" in the Dashboard), requests made with its credentials from an IP that is not on the list are rejected with `403` and `codeDescription` `CLIENT_IP_NOT_ALLOWED`. This applies to `POST /auth` and to every request made with the application's API key, including `createConnectToken`; requests authenticated with a Connect Token are not restricted.
