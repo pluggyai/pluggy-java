@@ -5,6 +5,7 @@ import static ai.pluggy.utils.Asserts.assertValidUrl;
 
 import ai.pluggy.client.auth.ApiKeyAuthInterceptor;
 import ai.pluggy.client.auth.AuthenticationHelper;
+import ai.pluggy.client.auth.ClientCertificate;
 import ai.pluggy.client.auth.EncryptedParametersInterceptor;
 import ai.pluggy.client.response.ErrorResponse;
 import ai.pluggy.exception.PluggyException;
@@ -159,6 +160,8 @@ public final class PluggyClient {
   public static class PluggyClientBuilder {
 
     private static String DEFAULT_BASE_URL = "https://api.pluggy.ai";
+    /** Same API, behind a load balancer that asks for a client certificate (mTLS). */
+    private static final String MTLS_BASE_URL = "https://matls-api.pluggy.ai";
 
     private static Integer DEFAULT_HTTP_CONNECT_TIMEOUT_SECONDS = 10;
     private static Integer DEFAULT_HTTP_READ_TIMEOUT_SECONDS = 180;
@@ -167,6 +170,7 @@ public final class PluggyClient {
     private String clientSecret;
     private String baseUrl;
     private String rsaPublicKey;
+    private boolean hasClientCertificate = false;
     private Builder okHttpClientBuilder;
     private boolean disableDefaultAuthInterceptor = false;
 
@@ -198,6 +202,23 @@ public final class PluggyClient {
       // a key read from an unset variable must not silently disable encryption
       assertNotNull(rsaPublicKey, "rsaPublicKey");
       this.rsaPublicKey = rsaPublicKey;
+      return this;
+    }
+
+    /**
+     * Presents a client certificate on every request (mTLS). Unless {@link #baseUrl} is set, the
+     * client then calls https://matls-api.pluggy.ai, the only host that asks for the certificate.
+     * <p>
+     * It sets the SSL socket factory of {@link #okHttpClientBuilder()}. To use your own, for
+     * example with a key in a hardware module, set it there instead of calling this method, and
+     * set the base URL.
+     *
+     * @param certificatePem the certificate downloaded from the Dashboard, in PEM format
+     * @param privateKeyPem  its private key, in PEM format (PKCS#8). It is never sent to Pluggy.
+     */
+    public PluggyClientBuilder clientCertificate(String certificatePem, String privateKeyPem) {
+      new ClientCertificate(certificatePem, privateKeyPem).applyTo(okHttpClientBuilder);
+      this.hasClientCertificate = true;
       return this;
     }
 
@@ -265,7 +286,7 @@ public final class PluggyClient {
       }
 
       if (baseUrl == null) {
-        baseUrl = DEFAULT_BASE_URL;
+        baseUrl = hasClientCertificate ? MTLS_BASE_URL : DEFAULT_BASE_URL;
         assertValidUrl(baseUrl, "DEFAULT_BASE_URL");
       } else {
         assertValidUrl(baseUrl, "baseUrl");
